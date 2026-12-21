@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="gc-runner-root">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -90,8 +90,11 @@
             transition: opacity 0.2s ease;
         }
     </style>
+    <link rel="stylesheet" href="./game-coach.css?v=1">
 </head>
-<body class="bg-[#050510] text-white">
+<body class="bg-[#050510] text-white gc-runner">
+    <header class="gc-topbar"><a href="./index.html">← 遊戲城</a><strong>極速霓虹跑酷 3D</strong><button data-gc-toggle type="button">✦ AI 教練</button></header>
+    <div class="gc-shell"><div class="gc-game-content"><div id="runner-stage" class="gc-runner-stage">
 
     <!-- 3D 渲染畫布 -->
     <canvas id="game-canvas"></canvas>
@@ -221,6 +224,8 @@
         </div>
     </div>
 
+    <div class="gc-runner-pause" id="gc-runner-pause" hidden>遊戲暫停 · 按教練面板「繼續遊戲」</div>
+    </div></div><aside data-gc-coach></aside></div>
     <script>
         // ============================================================
         // 遊戲核心參數與狀態管理
@@ -270,6 +275,7 @@
 
         // DOM 元素快取
         const canvas = document.getElementById('game-canvas');
+        const runnerStage = document.getElementById('runner-stage');
         const hudEl = document.getElementById('hud');
         const hudActionEl = document.getElementById('hud-action');
         const hudScoreEl = document.getElementById('hud-score');
@@ -341,11 +347,11 @@
             scene.fog = new THREE.FogExp2(0x050512, 0.013);
 
             // 第一人稱攝影機
-            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 180);
+            camera = new THREE.PerspectiveCamera(75, Math.max(1,runnerStage.clientWidth) / Math.max(1,runnerStage.clientHeight), 0.1, 180);
             camera.position.set(0, BASE_HEIGHT, 0);
 
             renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setSize(Math.max(1,runnerStage.clientWidth), Math.max(1,runnerStage.clientHeight), false);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
             // 燈光配置
@@ -421,6 +427,7 @@
             scene.add(stars);
 
             window.addEventListener('resize', onWindowResize);
+            if (window.ResizeObserver) new ResizeObserver(onWindowResize).observe(runnerStage);
         }
 
         function createSidePillar(zPos) {
@@ -451,9 +458,9 @@
         }
 
         function onWindowResize() {
-            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.aspect = Math.max(1,runnerStage.clientWidth) / Math.max(1,runnerStage.clientHeight);
             camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setSize(Math.max(1,runnerStage.clientWidth), Math.max(1,runnerStage.clientHeight), false);
         }
 
         // ============================================================
@@ -614,6 +621,9 @@
         }
 
         window.addEventListener('keydown', (e) => {
+            if (e.target.closest?.('.gc-coach,.gc-dialog,.gc-topbar') || ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+            if (gameState === 'paused') { if (e.code === 'KeyP') window.GameCityCoachGame.togglePause(); return; }
+            if (gameState === 'playing' && e.code === 'KeyP') { window.GameCityCoachGame.togglePause(); return; }
             if (gameState !== 'playing') {
                 if (e.code === 'Space' || e.code === 'Enter') {
                     startGame();
@@ -635,12 +645,12 @@
         // 觸控滑動偵測
         let touchStartX = 0;
         let touchStartY = 0;
-        window.addEventListener('touchstart', (e) => {
+        runnerStage.addEventListener('touchstart', (e) => {
             touchStartX = e.touches[0].clientX;
             touchStartY = e.touches[0].clientY;
         }, { passive: true });
 
-        window.addEventListener('touchend', (e) => {
+        runnerStage.addEventListener('touchend', (e) => {
             if (gameState !== 'playing') return;
             const dx = e.changedTouches[0].clientX - touchStartX;
             const dy = e.changedTouches[0].clientY - touchStartY;
@@ -907,5 +917,8 @@
             animate();
         };
     </script>
+<script>window.GameCityCoachGame={name:'極速霓虹跑酷（第一人稱 3D）',rules:'A/D或左右鍵切換三跑道，W、上鍵或空白鍵跳躍，S或下鍵滑行。手機對戰場滑動。遇到低矮光柵跳躍或換道，高空雷射門滑行或換道，巨型方塊必須換道；收集核心加100分。速度隨距離上升。按P或教練面板暫停。',snapshot:()=>({狀態:gameState,分數:Math.floor(score),最高分:highScore,距離公尺:Math.floor(distance),核心:coins,時速:Math.round(speed*3.6),跑道:['左','中','右'][currentLane],滑行:isSliding,跳躍:!isGrounded,前方障礙:obstacles.filter(o=>o.z<0).sort((a,b)=>b.z-a.z).slice(0,5).map(o=>({類型:({barrier:'低矮光柵',highgate:'高空雷射門',block:'巨型方塊'})[o.type],跑道:['左','中','右'][o.lane],距離公尺:Math.round(-o.z)}))}),summary:s=>'距離 '+s.距離公尺+'m · 時速 '+s.時速+' · 分數 '+s.分數,isPlaying:()=>gameState==='playing',canPause:()=>gameState==='playing'||gameState==='paused',togglePause:()=>{if(gameState==='playing'||gameState==='paused'){gameState=gameState==='playing'?'paused':'playing';document.getElementById('gc-runner-pause').hidden=gameState!=='paused'}}};</script>
+<script src="./game-coach.js?v=1"></script>
 </body>
 </html>
+

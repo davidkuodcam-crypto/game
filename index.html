@@ -43,6 +43,7 @@
                 linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
         }
     </style>
+    <link rel="stylesheet" href="./game-coach.css?v=1">
 </head>
 <body class="text-white bg-grid antialiased flex flex-col">
 
@@ -59,10 +60,11 @@
                 </div>
             </a>
 
-            <div class="text-xs sm:text-sm text-gray-400 flex items-center gap-2">
+            <div class="gc-header-slot"><div class="text-xs sm:text-sm text-gray-400 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>已上線遊戲：<strong id="game-count" class="text-cyan-300 font-cyber">3</strong></span>
             </div>
+            <div data-gc-settings></div></div>
         </div>
     </header>
 
@@ -289,5 +291,8 @@
         renderFilters();
         renderGames();
     </script>
+
+<script src="./game-coach.js?v=1"></script>
 </body>
 </html>
+

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>霓虹遊戲城 | Game City</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', 'Orbitron', sans-serif;
+            background-color: #050510;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(0, 243, 255, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 20%, rgba(255, 0, 170, 0.12), transparent 35%),
+                radial-gradient(circle at 50% 90%, rgba(120, 0, 255, 0.1), transparent 40%);
+            min-height: 100vh;
+        }
+        .font-cyber {
+            font-family: 'Orbitron', 'Noto Sans TC', sans-serif;
+        }
+        .neon-text-cyan {
+            text-shadow: 0 0 12px rgba(0, 243, 255, 0.75), 0 0 28px rgba(0, 243, 255, 0.35);
+        }
+        .neon-text-pink {
+            text-shadow: 0 0 12px rgba(255, 0, 170, 0.75);
+        }
+        .game-card {
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .game-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0, 243, 255, 0.75);
+            box-shadow: 0 12px 32px rgba(0, 243, 255, 0.18), 0 0 20px rgba(255, 0, 170, 0.12);
+        }
+        /* 背景微網格裝飾 */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="text-white bg-grid antialiased flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-[#050510]/80 border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="./index.html" class="flex items-center gap-2.5 group">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-fuchsia-500 flex items-center justify-center text-lg shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition">
+                    🎮
+                </span>
+                <div>
+                    <div class="font-black text-lg leading-none tracking-wide text-white">遊戲城</div>
+                    <div class="font-cyber text-[10px] tracking-[0.2em] text-cyan-300">GAME CITY</div>
+                </div>
+            </a>
+
+            <div class="text-xs sm:text-sm text-gray-400 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>已上線遊戲：<strong id="game-count" class="text-cyan-300 font-cyber">1</strong></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主視覺區塊 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14">
+        <section class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-cyber tracking-widest mb-4">
+                <span>ARCADE &amp; 3D WEB GAMES</span>
+            </div>
+            <h1 class="text-4xl sm:text-6xl font-black tracking-tight mb-3 neon-text-cyan">
+                霓虹遊戲城
+            </h1>
+            <p class="text-gray-300 text-sm sm:text-base leading-relaxed">
+                歡迎來到我的個人網頁遊戲合集！所有遊戲皆可直接於瀏覽器即開即玩，免安裝、支援電腦與手機操作。
+            </p>
+        </section>
+
+        <!-- 搜尋與分類篩選列 -->
+        <section class="flex flex-col sm:flex-row gap-3 sm:items-center justify-between mb-8">
+            <div id="category-filters" class="flex flex-wrap gap-2">
+                <!-- 由 JS 動態產生分類按鈕 -->
+            </div>
+
+            <div class="relative w-full sm:w-64">
+                <input
+                    id="search-input"
+                    type="text"
+                    placeholder="搜尋遊戲名稱..."
+                    class="w-full bg-white/5 border border-white/15 rounded-xl pl-9 pr-4 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400 transition"
+                >
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+            </div>
+        </section>
+
+        <!-- 遊戲卡片網格 -->
+        <section id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- 由 JS 依據 GAMES 清單自動渲染 -->
+        </section>
+
+        <!-- 搜尋無結果提示 -->
+        <div id="empty-state" class="hidden text-center py-16 text-gray-400">
+            <div class="text-4xl mb-3">👾</div>
+            <p class="text-base">找不到符合條件的遊戲，換個關鍵字試試看吧！</p>
+        </div>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="border-t border-white/10 py-6 text-center text-xs text-gray-500">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>© 2026 遊戲城 Game City — Built with HTML, Tailwind CSS &amp; Three.js</span>
+            <span>新遊戲持續開發中 🚀</span>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================
+         * 遊戲清單設定區（未來新增遊戲只要在這裡加一筆即可！）
+         * - file: 放在 GitHub 倉庫根目錄的 HTML 檔名（例如 './tetris.html'）
+         * - status: 'live' 代表已上線可點擊；'coming' 代表開發中預告卡片
+         * ============================================================
+         */
+        const GAMES = [
+            {
+                id: 'cyber-runner-3d',
+                title: 'CYBER RUNNER 3D',
+                subtitle: '極速霓虹跑酷',
+                description: '第一人稱視角 3D 跑酷遊戲！閃避低矮光柵、滑行通過高空雷射門，挑戰最高時速與距離紀錄。',
+                category: '3D 跑酷',
+                tags: ['第一人稱', '3D', '鍵盤 / 觸控'],
+                file: './3d_cyber_runner.html',
+                icon: '🏃‍♂️',
+                accent: 'from-cyan-500/25 via-fuchsia-500/20 to-indigo-900/40',
+                badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',
+                status: 'live'
+            },
+            {
+                id: 'coming-soon-1',
+                title: '新遊戲開發中 #2',
+                subtitle: '敬請期待',
+                description: '下一款遊戲正在製作中，完成後將直接連結至此卡片。',
+                category: '動作',
+                tags: ['籌備中'],
+                file: '',
+                icon: '🕹️',
+                accent: 'from-slate-700/30 via-slate-800/30 to-slate-900/40',
+                badgeColor: 'bg-white/10 text-gray-300 border-white/20',
+                status: 'coming'
+            },
+            {
+                id: 'coming-soon-2',
+                title: '新遊戲開發中 #3',
+                subtitle: '敬請期待',
+                description: '未來將收錄更多益智、射擊或 3D 網頁小遊戲，敬請期待！',
+                category: '益智',
+                tags: ['籌備中'],
+                file: '',
+                icon: '🧩',
+                accent: 'from-slate-700/30 via-slate-800/30 to-slate-900/40',
+                badgeColor: 'bg-white/10 text-gray-300 border-white/20',
+                status: 'coming'
+            }
+        ];
+
+        // 狀態管理
+        let activeCategory = '全部';
+        let searchQuery = '';
+
+        const gridEl = document.getElementById('games-grid');
+        const filtersEl = document.getElementById('category-filters');
+        const searchInput = document.getElementById('search-input');
+        const emptyState = document.getElementById('empty-state');
+        const gameCountEl = document.getElementById('game-count');
+
+        // 計算已上線遊戲數量
+        const liveCount = GAMES.filter(g => g.status === 'live').length;
+        gameCountEl.textContent = liveCount;
+
+        // 建立分類按鈕
+        function renderFilters() {
+            const categories = ['全部', ...new Set(GAMES.map(g => g.category))];
+            filtersEl.innerHTML = '';
+
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                const isActive = cat === activeCategory;
+                btn.textContent = cat;
+                btn.className = `px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer ${
+                    isActive
+                        ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-sm shadow-cyan-500/30'
+                        : 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10'
+                }`;
+                btn.addEventListener('click', () => {
+                    activeCategory = cat;
+                    renderFilters();
+                    renderGames();
+                });
+                filtersEl.appendChild(btn);
+            });
+        }
+
+        // 渲染遊戲卡片
+        function renderGames() {
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = GAMES.filter(game => {
+                const matchCat = activeCategory === '全部' || game.category === activeCategory;
+                const matchQuery = !q ||
+                    game.title.toLowerCase().includes(q) ||
+                    game.subtitle.toLowerCase().includes(q) ||
+                    game.description.toLowerCase().includes(q);
+                return matchCat && matchQuery;
+            });
+
+            gridEl.innerHTML = '';
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(game => {
+                const isLive = game.status === 'live';
+                const card = document.createElement(isLive ? 'a' : 'div');
+                if (isLive) {
+                    card.href = game.file;
+                }
+
+                card.className = `game-card flex flex-col rounded-3xl overflow-hidden border bg-[#0b0b1a]/90 backdrop-blur-sm ${
+                    isLive
+                        ? 'border-white/15 cursor-pointer'
+                        : 'border-white/10 opacity-75'
+                }`;
+
+                card.innerHTML = `
+                    <!-- 封面視覺區 -->
+                    <div class="relative h-44 bg-gradient-to-br ${game.accent} flex items-center justify-center border-b border-white/10">
+                        <span class="text-6xl drop-shadow-[0_0_20px_rgba(0,243,255,0.35)]">${game.icon}</span>
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold border ${game.badgeColor}">
+                            ${game.category}
+                        </span>
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                            isLive
+                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                                : 'bg-gray-500/20 text-gray-300 border border-gray-400/30'
+                        }">
+                            ${isLive ? '● 可遊玩' : '開發中'}
+                        </span>
+                    </div>
+
+                    <!-- 文字資訊區 -->
+                    <div class="p-5 flex-1 flex flex-col">
+                        <div class="font-cyber text-lg font-black text-white tracking-wide">${game.title}</div>
+                        <div class="text-xs text-pink-400 font-bold mb-2">${game.subtitle}</div>
+                        <p class="text-sm text-gray-300 leading-relaxed flex-1 mb-4">
+                            ${game.description}
+                        </p>
+
+                        <!-- 標籤 -->
+                        <div class="flex flex-wrap gap-1.5 mb-4">
+                            ${game.tags.map(t => `<span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] text-gray-300">${t}</span>`).join('')}
+                        </div>
+
+                        <!-- 按鈕區 -->
+                        <div class="w-full py-2.5 rounded-xl text-center text-sm font-bold tracking-wider transition ${
+                            isLive
+                                ? 'bg-gradient-to-r from-cyan-500/30 to-fuchsia-500/30 border border-cyan-400/50 text-white hover:from-cyan-500/50 hover:to-fuchsia-500/50'
+                                : 'bg-white/5 border border-white/10 text-gray-400'
+                        }">
+                            ${isLive ? '立即遊玩 →' : '敬請期待'}
+                        </div>
+                    </div>
+                `;
+
+                gridEl.appendChild(card);
+            });
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderGames();
+        });
+
+        // 初始化渲染
+        renderFilters();
+        renderGames();
+    </script>
+</body>
+</html>

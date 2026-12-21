@@ -340,6 +340,40 @@
         // ============================================================
         // Three.js 場景建置
         // ============================================================
+        // Compatibility renderer only when WebGL cannot initialize. The original 3D simulation remains unchanged.
+        function createCompatibilityRenderer() {
+            const fallback = document.createElement('canvas');
+            fallback.id = 'game-canvas';
+            canvas.replaceWith(fallback);
+            const fx = fallback.getContext('2d');
+            if (!fx) throw new Error('Canvas unavailable');
+            let rw = 1, rh = 1, ratio = 1;
+            const label = document.createElement('div');
+            label.className = 'gc-compat-label';
+            label.textContent = '相容模式 · WebGL 不可用';
+            runnerStage.append(label);
+            function resize(w,h) { rw=Math.max(1,w);rh=Math.max(1,h);fallback.width=Math.round(rw*ratio);fallback.height=Math.round(rh*ratio); }
+            function render() {
+                fx.setTransform(ratio,0,0,ratio,0,0);
+                const horizon=rh*.43, focal=rh*.72, cx=rw*.5, px=camera.position.x||0, py=camera.position.y||BASE_HEIGHT;
+                const bg=fx.createLinearGradient(0,0,0,rh);bg.addColorStop(0,'#080825');bg.addColorStop(.55,'#22133e');bg.addColorStop(1,'#05071a');fx.fillStyle=bg;fx.fillRect(0,0,rw,rh);
+                fx.fillStyle='#ff3da9';fx.shadowColor='#ff2b9b';fx.shadowBlur=24;fx.beginPath();fx.arc(cx,horizon-30,Math.min(rw,rh)*.12,0,Math.PI*2);fx.fill();fx.shadowBlur=0;
+                for(let i=0;i<80;i++){const x=((i*197.3)%rw), y=((i*79.1)%Math.max(1,horizon));fx.fillStyle=i%5===0?'#8ffaff':'#ffffff70';fx.fillRect(x,y,i%5===0?2:1,1);}
+                const project=(x,y,z)=>{let d=Math.max(.65,-z);return{x:cx+(x-px)*focal/d,y:horizon+(py-y)*focal/d,k:focal/d}};
+                const polygon=(pts,col,stroke)=>{fx.beginPath();pts.forEach((q,i)=>i?fx.lineTo(q.x,q.y):fx.moveTo(q.x,q.y));fx.closePath();fx.fillStyle=col;fx.fill();if(stroke){fx.strokeStyle=stroke;fx.lineWidth=2;fx.stroke()}};
+                const line=(a,b,color,w=1)=>{fx.beginPath();fx.moveTo(a.x,a.y);fx.lineTo(b.x,b.y);fx.strokeStyle=color;fx.lineWidth=w;fx.stroke()};
+                const edge=LANE_WIDTH*1.65;
+                polygon([project(-edge,0,-150),project(edge,0,-150),project(edge,0,-.65),project(-edge,0,-.65)],'#111a33','#ff5ee2');
+                for(let x of [-edge,-LANE_WIDTH/2,LANE_WIDTH/2,edge]) line(project(x,0,-150),project(x,0,-.65),Math.abs(x)>LANE_WIDTH?'#ff5dd9':'#53e8fa',2);
+                const stageDistance=gameState==='menu'?clock.elapsedTime*15:distance;
+                for(let i=1;i<40;i++){let z=-(i*4-(stageDistance%4));if(z<-.75){line(project(-edge,0,z),project(edge,0,z),'#4c9dbc77',1)}}
+                const drawBox=(x,z,bottom,top,width,color)=>{const a=project(x-width/2,bottom,z),b=project(x+width/2,top,z);const left=a.x,right=b.x,ty=b.y,by=a.y;fx.shadowBlur=8;fx.shadowColor=color;fx.fillStyle=color+'40';fx.fillRect(left,ty,right-left,by-ty);fx.strokeStyle=color;fx.lineWidth=Math.max(1,Math.min(4,a.k*.04));fx.strokeRect(left,ty,right-left,by-ty);fx.shadowBlur=0;line({x:left,y:ty},{x:right,y:ty},'#f5f4ff',1.5)};
+                const items=[...obstacles.map(o=>({...o,kind:'obs'})),...collectibles.map(o=>({...o,kind:'coin'}))].filter(o=>o.z<-.65).sort((a,b)=>a.z-b.z);
+                for(const o of items){let x=LANES[o.lane];if(o.kind==='coin'){const p=project(x,o.mesh.position.y,o.z),r=Math.max(2,Math.min(28,p.k*.22));polygon([{x:p.x,y:p.y-r},{x:p.x+r,y:p.y},{x:p.x,y:p.y+r},{x:p.x-r,y:p.y}],'#ffe88a','#fff7d0')}else if(o.type==='highgate'){drawBox(x,o.z,1.38,2.9,LANE_WIDTH*.82,'#ff4ba3');drawBox(x-LANE_WIDTH*.39,o.z,0,2.9,.12,'#ff4ba3');drawBox(x+LANE_WIDTH*.39,o.z,0,2.9,.12,'#ff4ba3')}else if(o.type==='barrier')drawBox(x,o.z,0,1.15,LANE_WIDTH*.82,'#68f6ff');else drawBox(x,o.z,0,4.2,LANE_WIDTH*.86,'#ba7cff')}
+            }
+            return {setSize:resize,setPixelRatio:r=>{ratio=Math.max(1,r);resize(rw,rh)},render};
+        }
+
         function initThree() {
             scene = new THREE.Scene();
             scene.background = new THREE.Color(0x050512);
@@ -350,7 +384,7 @@
             camera = new THREE.PerspectiveCamera(75, Math.max(1,runnerStage.clientWidth) / Math.max(1,runnerStage.clientHeight), 0.1, 180);
             camera.position.set(0, BASE_HEIGHT, 0);
 
-            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+            try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' }); } catch (error) { renderer = createCompatibilityRenderer(); }
             renderer.setSize(Math.max(1,runnerStage.clientWidth), Math.max(1,runnerStage.clientHeight), false);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 

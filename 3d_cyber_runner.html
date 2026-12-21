@@ -952,7 +952,7 @@
         };
     </script>
 <script>window.GameCityCoachGame={name:'極速霓虹跑酷（第一人稱 3D）',rules:'A/D或左右鍵切換三跑道，W、上鍵或空白鍵跳躍，S或下鍵滑行。手機對戰場滑動。遇到低矮光柵跳躍或換道，高空雷射門滑行或換道，巨型方塊必須換道；收集核心加100分。速度隨距離上升。按P或教練面板暫停。',snapshot:()=>({狀態:gameState,分數:Math.floor(score),最高分:highScore,距離公尺:Math.floor(distance),核心:coins,時速:Math.round(speed*3.6),跑道:['左','中','右'][currentLane],滑行:isSliding,跳躍:!isGrounded,前方障礙:obstacles.filter(o=>o.z<0).sort((a,b)=>b.z-a.z).slice(0,5).map(o=>({類型:({barrier:'低矮光柵',highgate:'高空雷射門',block:'巨型方塊'})[o.type],跑道:['左','中','右'][o.lane],距離公尺:Math.round(-o.z)}))}),summary:s=>'距離 '+s.距離公尺+'m · 時速 '+s.時速+' · 分數 '+s.分數,isPlaying:()=>gameState==='playing',canPause:()=>gameState==='playing'||gameState==='paused',togglePause:()=>{if(gameState==='playing'||gameState==='paused'){gameState=gameState==='playing'?'paused':'playing';document.getElementById('gc-runner-pause').hidden=gameState!=='paused'}}};</script>
-<script src="./game-coach.js?v=1"></script>
+<script src="./game-coach.js?v=3"></script>
 </body>
 </html>
 
